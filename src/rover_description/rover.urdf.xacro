@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+
+<robot name="rover" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+ <material name="blue">
+    <color rgba="0 0 0.8 1"/>
+ </material>
+ <material name="black">
+    <color rgba="0 0 0 1"/>
+ </material>
+
+ <xacro:property name="width" value="0.4" />
+ <xacro:property name="bodylen" value="0.6" />
+
+ <xacro:macro name="wheel" params="side direction nside ndirection">
+    <link name="${nside}_${ndirection}">
+        <visual>
+            <geometry>
+                <cylinder length="0.05" radius="0.1"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 ${pi/2} ${pi/2}"/>
+            <material name="black"/>
+        </visual>
+        
+        <collision>
+            <geometry>
+                <cylinder length="0.05" radius="0.1"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 ${pi/2} ${pi/2}"/>
+        </collision>
+
+        <inertial>
+            <mass value="0.5"/>
+            <inertia ixx="0.001354" ixy="0.0" ixz="0.0" iyy="0.0025" iyz="0.0" izz="0.001354"/>
+        </inertial>
+    </link>
+
+    <joint name="base_to_${nside}_${ndirection}" type="continuous">
+        <parent link="base_link"/>
+        <child link="${nside}_${ndirection}"/>
+        <origin xyz="${side*(width/2)} ${direction*(width/2 + 0.025)} -0.06" />
+        <axis xyz="0 1 0"/>
+    </joint>
+ </xacro:macro>
+
+ <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="${bodylen} ${width} 0.12"/>
+      </geometry>
+      <material name="blue"/>
+    </visual>
+
+    <collision>
+            <geometry>
+                <box size="${bodylen} ${width} 0.12"/>
+            </geometry>
+    </collision>
+
+    <inertial>
+            <mass value="10"/>
+            <inertia ixx="0.14533" ixy="0.0" ixz="0.0" iyy="0.312" iyz="0.0" izz="0.43333"/>
+    </inertial>
+ </link>
+
+ <xacro:wheel side="1" nside="front" direction="1" ndirection="left" />
+ <xacro:wheel side="1" nside="front" direction="-1" ndirection="right" />
+ <xacro:wheel side="-1" nside="rear" direction="1" ndirection="left" />
+ <xacro:wheel side="-1" nside="rear" direction="-1" ndirection="right" />
+
+ <gazebo>
+    <plugin
+        filename="gz-sim-diff-drive-system"
+        name="gz::sim::systems::DiffDrive">
+
+        <left_joint>base_to_front_left</left_joint>
+        <left_joint>base_to_rear_left</left_joint>
+        <right_joint>base_to_front_right</right_joint>
+        <right_joint>base_to_rear_right</right_joint>
+
+        <wheel_separation>0.45</wheel_separation>
+        <wheel_radius>0.1</wheel_radius>
+
+        <topic>/cmd_vel</topic>
+        <odom_topic>/odom</odom_topic>
+
+    </plugin>
+ </gazebo>
+
+</robot>
