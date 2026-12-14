@@ -23,7 +23,6 @@
 **6. robot_state_publisher :** ROS's understanding and visualization of the robot  
 **7. DiffDrive Plugin :** Reads from cmd_vel and simulates movement of wheels  
 **8. Odometry :** Rover's position, orientation, linear/angular velocities  
-  
 **9. Important Nodes and Topics :**
    - **robot_state_publisher :** ROS's understanding and visualization of the robot and publishes them on /tf or /tf_static. Helps visualization on Rviz
    - **/tf or /tf_static :** Fixed coordinate transform
@@ -36,7 +35,7 @@
 ### How It's All Connected
 
 **1. Following a Keypress :**  
-[Node: teleop_twist_keyboard] --> (ros2 topic: /cmd_vel, type: geometry_msgs/msg/Twist) --> [Node: ros_gz_bridge] --> (gz topic: /cmd_vel, type: gz.msgs.Twist) --> [Gazebo: Diff Drive Plugin] --> wheels spin
+[Node: teleop_twist_keyboard] --> (ros2 topic: /cmd_vel, type: geometry_msgs/msg/Twist) --> [Node: ros_gz_bridge] --> (gz topic: /cmd_vel, type: gz.msgs.Twist) --> [Gazebo: Diff Drive Plugin] --> wheels spin  
 
 **2. Diff Drive Plugin :**  
 It Actually moves the wheels.  
@@ -68,6 +67,50 @@ We need to bridge the sim clock because ros2 uses computer time while gz uses it
 ![Gazebo Topics](media/gz_topics.png)
 ![Task 2 RQT Graph](media/task2_rqt.png)
 ![Task 2 RQT Graph - Alternate](media/task2_rqt_alternate.png)
+
+---
+---
+
+# Task 3 C1
+
+### My Basic Understanding
+**1. Calling thread :** The thread currently executing your code.  
+**2. Synchronous call:** A service call that waits for its response before returning.  
+**3. Deadlock :** 2 operations waiting for each other to get completed waiting in an infinite loop.  
+**4. Asynchronous call :** A service call that initiates a request and returns without waiting for the response  
+**5. Future :** An object representing a result that hasn't necessarily arrived yet.
+6. ReentrantCallbackGroup : Multiple callbacks belonging to this group are allowed to execute simultaneously.
+7. MutuallyExclusiveCallbackGroup : Only one callback belonging to this group can execute at a time. (default)
+
+### Debug
+1. Ran both the node
+2. Called self_check, set_mode to 'Manual", set_mode to 'Autonomous'
+3. self_check is working properly
+4. Manual worked well so set_mode is also working properly
+5. Thus I concluded that the problem arises when self.check_client.call() runs
+6. The callback is waiting for the response, while the response is waiting to be processed by the executor.
+7. Simillar to Polling in STM
+8. self.check_client.call() essentially blocks the thread and thus it cannot process the response
+9. This creates a deadlock
+
+### Code fix
+1. You can run rclpy.spin() in a seperate thread which processes the incoming responses while thread 1 of the main program while set_mode is still running.  
+This solves the deadlock problem and still uses synchronou call
+2. But the tutorial says avoid using synchronous calls whnv possible
+3. So we use Asynchronous calls
+4. Thus adding async await future (refer to code) will solve the problem of the executor waiting
+5. Now the executor is free to execute other callbacks while it waits for a future
+6. But ros2 has MutuallyExclusiveCallbackGroup so 2 callbacks cannot run together within the same group
+7. Thus when it awaits for future even though the executor is free the /set_mode callback is paused but still active and waiting to change the mode while /self_check response is ready but is blocked by group restriction
+8. So we create a new client group
+9. Now /set_mode callback can wait to change meanwhile, the executor can process the /self_check response handling because it belongs to a different callback group
+
+### Summary
+1. Executor being free and the callback group being available are two different things.  
+- The executor is free to schedule work.  
+- But the callback group refuses to let the client's response handling execute because /set_mode still occupies that group
+2. async/await future : Solves the executor being blocked due to synchronous calls
+3. ReentrantCallbackGroup : Solves the same MutuallyExclusiveCallbackGroup restriction problem
 
 ---
 ---
