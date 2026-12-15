@@ -115,6 +115,61 @@ This solves the deadlock problem and still uses synchronou call
 ---
 ---
 
+# Task 3 C2
+
+### Failures and learnings
+1. ALOTTTTTTT of time debugging the 0.5 sec /cmd_vel condition
+2. Finally remembered the concept of Hal_get_Tick() and implemented the same thing
+2. Forgot to add a conditon to reject when anything else except the 4 modes is requested
+3. Learnt how to create a subscriber and use that info
+
+### Flowchart
+![C2 Flowchart](media/c2_flowchart.jpeg)
+
+### Test Results
+
+| Test | What I Observed | Result |
+|---|---|---|
+| T1 | Mode changed to MANUAL | Pass |
+| T2 | Mode did not change from MANUAL to IDLE | Pass |
+| T3 | Mode did not change to FLY | Pass |
+| T4 | Mode switched to SAFE after stopping `/cmd_vel` | Pass |
+| T5 | Mode stayed AUTONOMOUS for 5 seconds | Pass |
+| T6 | Mode switched to SAFE when battery was 8% | Pass |
+| T7 | Mode remained SAFE when battery was 12% and IDLE was requested | Pass |
+| T8 | Mode changed to IDLE when battery was 50% | Pass |
+| T9 | Mode remained SAFE when MANUAL was requested | Pass |
+### Test 1
+Pass : Mode changed to Manual
+![C2 Test 1](media/c2_t1.png)
+### Test 2
+Pass : Mode did Not Change from Manual to Idle back
+![C2 Test 2](media/c2_t2.png)
+### Test 3
+Pass : Mode did Not Change to Fly
+![C2 Test 3](media/c2_t3.png)
+### Test 4
+Pass : Manual to Safe Instantly when I pressed Ctrl + C
+![C2 Test 4](media/c2_t4.png)
+### Test 5
+Pass : It Stays Autonomous
+![C2 Test 5](media/c2_t5.png)
+### Test 6
+Pass : Switched Instantly to Safe when Battery = 8
+![C2 Test 6](media/c2_t6.png)
+### Test 7
+Pass : Mode Remains Safe
+![C2 Test 7](media/c2_t7.png)
+### Test 8
+Pass : Mode changes to Idle
+![C2 Test 8](media/c2_t8.png)
+### Test 9
+Pass : Mode Remains Safe and doesnt change to Manual
+![C2 Test 9](media/c2_t9.png)
+
+---
+---
+
 # Important Commands
 
 **1. Workspace Setup :**  
@@ -139,11 +194,24 @@ ros2 launch urdf_tutorial display.launch.py model:=$HOME/rover_ws/src/rover_desc
 - Keyboard  
 ros2 run teleop_twist_keyboard teleop_twist_keyboard
 
-**5. Debug :**  
+**5. Task 3 C2 :**  
+- Launch Node  
+ros2 run rover_brains c2_mode_server
+- Request Service  
+ros2 service call /set_mode rover_interfaces/srv/SetMode "{mode: 'MANUAL'}"
+- Update /battery  
+ros2 topic pub --once /battery std_msgs/msg/Float32 "{data: 50.0}"
+- Continuously Update /cmd_vel  
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.2}}"
+
+
+**6. Debug :**  
 - Nodes
   - ros2 node list
   - ros2 node info /node
   - ros2 node list --include-hidden-nodes
+  - ros2 run <package_name> <node_name>
+  - ros2 pkg executables rover_basics (checks executable packages)
 - Topics
   - ros2 topic list
   - ros2 topic list -t (message type)
@@ -161,7 +229,16 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard
   - ros2 param set /node param value
 - Services
   - ros2 service list
-  - ros2 service type /service
+  - ros2 service type /service (find type)
   - ros2 service info /service
   - ros2 interface list (msgs and services)
- 
+  - ros2 service call <service_name> <service_type> <arguments>
+
+**7. Terminator :**  
+- Open : Ctrl + Alt + T
+- Copy/Paste : Ctrl + Shift + C/V
+- Split Vertically : Ctrl + Shift + E
+- Split Horizontally : Ctrl + Shift + O
+- Close Terminal : Ctrl + Shift + W
+- Maximise/Minimise : Ctrl + Shift + X
+- Next Terminal : Ctrl + Tab

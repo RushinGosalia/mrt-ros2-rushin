@@ -26,6 +26,7 @@ setup(
         'console_scripts': [
             'health_node = rover_brain.c1_mystery_hang:main_health',
             'mode_server = rover_brain.c1_mystery_hang:main_mode',
+            'c2_mode_server = rover_brain.c2_mode_server:main',
     ],
 },
 )
