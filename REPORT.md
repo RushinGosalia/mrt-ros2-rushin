@@ -207,6 +207,89 @@ This is because a Reliable sub demands a Reliable guarantee pub which it cannot 
 ---
 ---
 
+# TASK 3 C4
+
+### Bug 1 : QoS Compatibility
+**1. Symptomps :**
+- "Incompatibility QoS warning"
+- Error received on compatibility as soon as I launch
+
+**2. Commands :**
+- Inspected QoS Setting by running
+- ros2 topic info /battery --verbose
+
+**3. Cause :**
+- Publisher on /battery is set as BEST_EFFORT
+- Subscriber on /battery is set as Default = RELIABLE
+- This is not compatible because (mentioned in C3)
+
+**4. Fix :**
+- Changed battery_sensor publisher on /battery Relaibility profile to Reliable
+
+### Bug 2 : Simulating time by use_sim_time on /clock
+**1. Symptomps :**
+- Checked node list, topic list, node and topic info
+- Checked echo on battery and health_status
+- battery was working properly but health status wasnt getting any input
+- But it did have one publisher
+- So somehow health_monitor node was listed as a publisher but wasnt publishing
+
+**2. Commands :**
+- ros2 node list
+- ros2 topic list
+- ros2 node info
+- ros2 topic info
+- ros2 topic echo /battery
+- ros2 topic echo /health_status
+- ros2 node info /health_monitor
+- ros2 param get /health_monitor use_sim_time
+
+**3. Cause :**
+- When i did topic list saw an extra topic /clock
+- health_monitor had also subscribed to that topic
+- Then i ran param get and use_sim_time was TRUE
+- So it used Simulated time based on the topic /clock
+- But there was no publisher on /clock thus it wasnt advancing
+- /clock wasnt advancing hense the timer created to publish wasnt initiating the callback
+- Hense no Publish on health_status
+
+**4. Fix :**
+- Saw the launch file
+- Removed a line of code which set health-monitor to use_sim_time
+- parameters=[{'use_sim_time': True}],
+- This made health_monitor not use_sim_time and use system time as all the other nodes and topics
+
+### Bug 3 : Mismatch of namespace : /rover
+**1. Symptomps :**
+- Ran node list
+- Instead of /speed_limiter it was /rover/speed_limiter
+- Then did topic lists, node info etc etc
+- Every topic which speed_limiter pub or sub had /rover infront of it
+
+**2. Commands :**
+- Same as Bug 2 
+- Only change the topic and node names in /topic and /node
+
+**3. Cause :**
+- The topics it subscribed to had /rover in front of it
+- The actual intended topics where the info was published didnt have that
+- health status was posted on /health_staus while spee limited subscribed to /rover/health_status
+- These 2 are different topics
+- So /rover was causing the mismatch
+
+**4. Fix :**
+- Had to find out what is adding /rover
+- Nothin in the speed_limiter.py file
+- In the launch file there was a line added
+- namespace='rover',
+- Deleted this line
+- Everything is working now
+
+### All Bugs Found and Fixed
+![C4 Test 1](media/c4_t1.png)
+
+---
+---
 
 # Important Commands
 
