@@ -170,6 +170,44 @@ Pass : Mode Remains Safe and doesnt change to Manual
 ---
 ---
 
+# Task 3 C3
+
+### My Basic Understanding
+1. Everything was normal to implement
+2. Until BEST_EFFORTS showed 0 missing messages
+3. Turns out
+4. Publisher --> ROS Middleware --> Mechanism for communication --> Subscriber
+5. Now the Mechanism for communication matters
+6. lo : it is a loopback interface when we communicate over local host
+7. So that loss 10% commands drops 10% os messages which travel through lo
+8. Mechanisms for communication
+- UDP Transport : Fast DDS sends messages using UDP which travel through lo and looses 10%
+- Shared Memory Transport : Fast DDS makes the data available to a shared memory accessible to both pub and sub, It doesnt need to travel through lo
+9. Default Setting is Through shared memory and thats why its showing 0 missing messages for BEST_EFFORT
+10. Theres still an error that the subscribers starts reading the messages late thats why the First number received is not 1 (Idk how to solve that)
+
+### Table expected (after debugging)
+| QoS         | Messages sent | Messages missing |
+|-------------|--------------:|-----------------:|
+| RELIABLE    |          3000 |                0 |
+| BEST_EFFORT |          3000 |              300 |
+### Table I got
+| QoS         | Messages sent | Messages missing |
+|-------------|--------------:|-----------------:|
+| RELIABLE    |          3001 |                0 |
+| BEST_EFFORT |          3000 |              283 |
+### RELIABLE
+![C3 Test 8](media/c3_t1.png)
+### BEST_EFFORT
+![C3 Test 8](media/c3_t2.png)
+### BEST_EFFORT to RELIABLE
+This is because a Reliable sub demands a Reliable guarantee pub which it cannot provide cause it is Best Effort
+![C3 Test 8](media/c3_t3.png)
+
+---
+---
+
+
 # Important Commands
 
 **1. Workspace Setup :**  
@@ -194,7 +232,7 @@ ros2 launch urdf_tutorial display.launch.py model:=$HOME/rover_ws/src/rover_desc
 - Keyboard  
 ros2 run teleop_twist_keyboard teleop_twist_keyboard
 
-**5. Task 3 C2 :**  
+**5. Task 3 C2 :**
 - Launch Node  
 ros2 run rover_brains c2_mode_server
 - Request Service  
@@ -204,6 +242,10 @@ ros2 topic pub --once /battery std_msgs/msg/Float32 "{data: 50.0}"
 - Continuously Update /cmd_vel  
 ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.2}}"
 
+**6. Task 3 C3 :**  
+- For Fast DDS --> UDP Transport  
+export FASTDDS_BUILTIN_TRANSPORTS=UDPv4  
+echo $FASTDDS_BUILTIN_TRANSPORTS
 
 **6. Debug :**  
 - Nodes
@@ -217,6 +259,7 @@ ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.2}}"
   - ros2 topic list -t (message type)
   - ros2 topic echo /topic
   - ros2 topic info /topic
+  - ros2 topic info /topic --verbose (QoS Profile)
   - ros2 topic hz /cmd_vel (frequency)
   - ros2 topic type /topic
 - Gazebo
