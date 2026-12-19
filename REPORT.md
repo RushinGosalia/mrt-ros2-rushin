@@ -291,6 +291,58 @@ This is because a Reliable sub demands a Reliable guarantee pub which it cannot 
 ---
 ---
 
+# Task 3 C5
+
+### My Basic Understanding and Report
+**1. Pose :** position + orientation
+- Positioin gives (x,y,z)
+- Orientation gives Quaternions (qx,qy,qz,qw)
+- We use the quaternions to calculate the Yaw 
+
+**2. Yaw :** Angle made w x-axis
+
+**3. Quaternions :** I tried to read about them and understand the formulas derivation for Yaw but i couldnt understand and there was a deadline so ill do that later
+
+### How the rover works
+
+**1. How to Calculate errors :**
+- We calculate the rover cords and the waypoint cords
+- Use distance formula to calc the distance
+- We calculate the Rover Yaw
+- We calcilate the Yaw of the line joining Rover and Waypoint
+- We calculate error = difference of yaws
+- When difference = 0 that means rover points towards the waypoint which we want
+
+**2. How to Steer :** 
+- Now we have the errors in distance and yaw
+- Give lin_vel proportional to distance
+- Give ang_vel proportional to yaw error
+- Update the waypoint when distance < 0.2
+- Now it aims for the next waypoint
+
+**3. How to handle when waypoint behind rover :**
+- Instad of giving lin_vel prop to distance
+- We give it only if the yaw error is from -pi/2 to pi/2 (in code its -0.12,0.12 to make it look mopre accurate like a Square)
+- Thus only give velocity if the rover has to turn an acute angle to point the waypoint
+- Otherwise 0 lin_vel and only angular velocity
+- If i did not add this then it would take a longer circular turn than just rotate in one place
+
+### Odometry Problems 
+1. Like Harshit bhaiya mentioned odom calculates the predicted cords
+2. So we cannot use that cause it is not accurate and the path is wayyyy off
+3. Instead I created a new topic rover_pose on gz side
+4. Its publishes the publish_model_pose
+5. Bridged rover_pose to Ros2 in YAML config
+6. And used that instead of odom
+7. Because rover_pose directly read the actual gazebo world coordinates and not the predicted ones
+
+### Simulation Video
+[Watch the rover driving demonstration](https://drive.google.com/file/d/1S8YuA_FRe0oRuiq3M1l4_kWg85ZejI-r/view?usp=sharing)
+![C5 Test 1](media/c5_t1.png)
+
+---
+---
+
 # Important Commands
 
 **1. Workspace Setup :**  

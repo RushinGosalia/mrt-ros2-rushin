@@ -28,7 +28,8 @@ setup(
             'mode_server = rover_brain.c1_mystery_hang:main_mode',
             'c2_mode_server = rover_brain.c2_mode_server:main',
             'counter_pub = rover_brain.counter_pub:main',
-            'counter_sub = rover_brain.counter_sub:main'
+            'counter_sub = rover_brain.counter_sub:main',
+            'waypoint_driver = rover_brain.waypoint_driver:main',
     ],
 },
 )

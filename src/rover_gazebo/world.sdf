@@ -48,7 +48,7 @@
 
     <model name="boulder_1">
       <static>false</static>
-      <pose>3.5 -1.5 0.75 0 0 0</pose>
+      <pose>6.0 6.0 0.75 0 0 0</pose>
       <link name="link">
         <inertial>
           <mass>2</mass>
@@ -84,7 +84,7 @@
 
     <model name="boulder_2">
       <static>false</static>
-      <pose>3.5 3.5 0.75 0 0 0</pose>
+      <pose>6.0 -2.0 0.75 0 0 0</pose>
       <link name="link">
         <inertial>
           <mass>2</mass>
@@ -114,6 +114,90 @@
             <ambient>0.4 0.4 0.4 1</ambient>
             <diffuse>0.4 0.4 0.4 1</diffuse>
           </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- WAYPOINT 0: (2, 0) - RED -->
+    <model name="waypoint_0">
+      <static>true</static>
+      <pose>2 0 0.12 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <sphere>
+              <radius>0.12</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 0 0 0.65</ambient>
+            <diffuse>1 0 0 0.65</diffuse>
+            <specular>0.1 0.1 0.1 0.65</specular>
+          </material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <!-- WAYPOINT 1: (2, 2) - RED -->
+    <model name="waypoint_1">
+      <static>true</static>
+      <pose>2 2 0.12 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <sphere>
+              <radius>0.12</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 0 0 0.65</ambient>
+            <diffuse>1 0 0 0.65</diffuse>
+            <specular>0.1 0.1 0.1 0.65</specular>
+          </material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <!-- WAYPOINT 2: (0, 2) - RED -->
+    <model name="waypoint_2">
+      <static>true</static>
+      <pose>0 2 0.12 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <sphere>
+              <radius>0.12</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>1 0 0 0.65</ambient>
+            <diffuse>1 0 0 0.65</diffuse>
+            <specular>0.1 0.1 0.1 0.65</specular>
+          </material>
+          <cast_shadows>false</cast_shadows>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ORIGIN: (0, 0) - GREEN -->
+    <model name="waypoint_origin">
+      <static>true</static>
+      <pose>0 0 0.12 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <sphere>
+              <radius>0.12</radius>
+            </sphere>
+          </geometry>
+          <material>
+            <ambient>0 1 0 0.65</ambient>
+            <diffuse>0 1 0 0.65</diffuse>
+            <specular>0.1 0.1 0.1 0.65</specular>
+          </material>
+          <cast_shadows>false</cast_shadows>
         </visual>
       </link>
     </model>
